@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: 28-scraper
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "9000"
+      - key: RUN_SCRAPER_JOBS
+        value: "true"
+      - key: API_BASE_URL
+        value: https://api.28-markets.com/api
+      - key: FRONTEND_ORIGINS
+        value: https://28-markets.com,https://www.28-markets.com
+      - key: SCRAPER_MONITORING_API_KEY
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SCRAPER_MONITORING_DIR
+        value: /var/data/monitoring
+    disk:
+      name: scraper-monitoring
+      mountPath: /var/data
+      sizeGB: 1
