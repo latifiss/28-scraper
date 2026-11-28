@@ -1,16 +1,28 @@
 {
-  "name": "markets-scraper",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "28-scraper",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Market-data collection and ingestion workers for the 28 Markets platform.",
+  "main": "app.js",
+  "engines": {
+    "node": ">=20.18.1"
+  },
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node --check app.js && node --check monitoring/routes.js && node --test"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "financial-data",
+    "market-data",
+    "scraper",
+    "ghana-stock-exchange",
+    "forex",
+    "cryptocurrency"
+  ],
+  "author": "28 Markets",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "axios": "^1.13.6",
     "cheerio": "^1.2.0",
