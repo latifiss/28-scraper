@@ -1,6 +1,6 @@
 {
-  "name": "28-scraper",
-  "version": "1.1.0",
+  "name": "markets-scraper",
+  "version": "1.0.0",
   "private": true,
   "description": "Market-data collection and ingestion workers for the 28 Markets platform.",
   "main": "app.js",
