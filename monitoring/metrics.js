@@ -28,8 +28,6 @@ function renderMetrics(scrapers, generatedAt = Date.now()) {
     scrapers.map((s) => ['{' + labels(s) + '} ' + ({ healthy: 0, degraded: 1, unhealthy: 2, unknown: 3 }[s.health.status] ?? 3)]));
   add('scraper_health_score', 'Current scraper health score from 0 to 100.', 'gauge',
     scrapers.filter((s) => s.health.score != null).map((s) => ['{' + labels(s) + '} ' + s.health.score]));
-  add('scraper_runs_total', 'Total observed scraper executions since process start.', 'counter',
-    scrapers.map((s) => ['{' + labels(s) + ',status="all"} ' + s.totalRuns]));
   add('scraper_runs_total', 'Total observed scraper executions by outcome.', 'counter',
     scrapers.flatMap((s) => [
       ['{' + labels(s) + ',status="success"} ' + s.successfulRuns],
