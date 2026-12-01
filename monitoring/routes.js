@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const monitor = require('./index');
+const { renderMetrics } = require('./metrics');
 
 const router = express.Router();
 
@@ -41,6 +42,11 @@ function authorize(req, res, next) {
 }
 
 router.use(authorize);
+
+router.get('/metrics', (req, res) => {
+  res.type('text/plain; version=0.0.4; charset=utf-8');
+  res.send(renderMetrics(monitor.listScrapers()));
+});
 
 router.get('/health', async (req, res, next) => {
   try {
