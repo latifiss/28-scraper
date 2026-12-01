@@ -10,7 +10,7 @@ Production-oriented market-data collection service for the **28 Markets** platfo
 - Global indices
 - Ghana Stock Exchange live prices and company fundamentals
 - Market status
-- Operational scraper health and execution history
+- Operational scraper health, execution history and Prometheus metrics
 
 ## Runtime requirements
 
@@ -28,7 +28,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Configure `API_BASE_URL` and the monitoring key in `.env`. The default API origin is the production 28 Markets API in the existing job definitions. Never commit real credentials or API keys.
+Configure `API_BASE_URL` and `SCRAPER_MONITORING_API_KEY` in `.env`. Never commit real credentials or API keys.
 
 ## Commands
 
@@ -46,12 +46,21 @@ Configure `API_BASE_URL` and the monitoring key in `.env`. The default API origi
 | `GET /healthz` | Lightweight process liveness probe |
 | `GET /readyz` | Readiness probe; returns 503 during shutdown |
 | `GET /api/monitoring/health` | Aggregated scraper health |
-| `GET /api/monitoring/scrapers` | Registered scraper status |
-| `GET /api/monitoring/scrapers/:id` | One scraper's status |
+| `GET /api/monitoring/scrapers` | Registered scraper status and health scores |
+| `GET /api/monitoring/scrapers/:id` | One scraper's status and metrics |
 | `GET /api/monitoring/scrapers/:id/runs?limit=50` | Recent execution history |
 | `GET /api/monitoring/runs?limit=50` | Recent execution history across scrapers |
+| `GET /api/monitoring/metrics` | Prometheus text exposition format |
 
-Monitoring endpoints require `x-monitoring-key` or `Authorization: Bearer <key>`. In production, they fail closed with HTTP 503 if `SCRAPER_MONITORING_API_KEY` is missing. Keep this key private.
+Monitoring endpoints require `x-monitoring-key` or `Authorization: Bearer <key>`. In production, they fail closed with HTTP 503 if `SCRAPER_MONITORING_API_KEY` is missing. Keep this key private. Prometheus must send the same credential when scraping the metrics endpoint.
+
+## Monitoring
+
+The monitor records real scraper executions, duration, result counts, failures, consecutive failures, freshness and recent run history. It instruments the forex, commodity, cryptocurrency, index, GSE fundamentals and GSE live-data source functions. It does not add extra upstream requests.
+
+The JSONL history is stored in `SCRAPER_MONITORING_DIR` (default: `data/monitoring`). Use a persistent disk in production. The metrics endpoint exposes health state, health score, run totals by outcome, consecutive failures, last duration and last-run timestamp.
+
+Health states are `healthy`, `degraded`, `unhealthy` and `unknown`. A scraper with no observed run is unknown; it is not reported as healthy.
 
 ## Production deployment
 
