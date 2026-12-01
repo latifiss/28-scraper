@@ -4,6 +4,7 @@ const path = require('path');
 const cron = require('node-cron');
 
 const gseSources = require('../../scripts/equity/stocks/ghana/index');
+const { track } = require('../../monitoring');
 
 const API_BASE_URL = 'https://api.28-markets.com/api';
 const CONCURRENT_LIMIT = 3;
@@ -95,7 +96,13 @@ async function processStock(scraperFunction, index, total) {
   try {
     logWithTime(`  🔄 [${index}/${total}] Running ${scraperName}...`);
 
-    const scrapedData = await scraperFunction();
+    const scrapedData = await track({
+      id: 'gse-cap-' + scraperName.replace(/^scrape/i, '').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(),
+      name: scraperName.replace(/^scrape/, ''),
+      category: 'gse-fundamentals',
+      expectedIntervalMs: 24 * 60 * 60 * 1000,
+      staleAfterMs: 7 * 24 * 60 * 60 * 1000,
+    }, scraperFunction);
 
     if (scrapedData.error) {
       throw new Error(scrapedData.error);
