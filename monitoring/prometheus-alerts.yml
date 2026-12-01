@@ -1,0 +1,33 @@
+groups:
+  - name: 28-scraper-health
+    interval: 1m
+    rules:
+      - alert: ScraperUnhealthy
+        expr: scraper_health_status == 2
+        for: 2m
+        labels:
+          severity: critical
+          service: 28-scraper
+        annotations:
+          summary: "Scraper {{ $labels.scraper }} is unhealthy"
+          description: "The latest observed run failed or the scraper health score is critically low."
+
+      - alert: ScraperDegraded
+        expr: scraper_health_status == 1
+        for: 10m
+        labels:
+          severity: warning
+          service: 28-scraper
+        annotations:
+          summary: "Scraper {{ $labels.scraper }} is degraded"
+          description: "The scraper returned empty data, has stale execution data, or has a reduced health score."
+
+      - alert: ScraperConsecutiveFailures
+        expr: scraper_consecutive_failures >= 3
+        for: 1m
+        labels:
+          severity: critical
+          service: 28-scraper
+        annotations:
+          summary: "Repeated failures from {{ $labels.scraper }}"
+          description: "The scraper has recorded at least three consecutive failures."
