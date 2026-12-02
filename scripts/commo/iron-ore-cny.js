@@ -1,7 +1,7 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
-const scrapeIronOre = async () => {
+const scrapeIronOreCny = async () => {
   try {
     const url = 'https://tradingeconomics.com/commodity/iron-ore-cny';
     const headers = {
@@ -81,11 +81,11 @@ const scrapeIronOre = async () => {
 };
 
 module.exports = {
-  scrapeIronOre,
+  scrapeIronOreCny,
 };
 
 if (require.main === module) {
-  scrapeIronOre()
+  scrapeIronOreCny()
     .then((data) => console.log(data))
     .catch((err) => console.error('Error:', err));
 }
