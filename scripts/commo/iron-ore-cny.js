@@ -54,7 +54,7 @@ const scrapeIronOre = async () => {
     }
 
     const commodityData = {
-      code: 'iron_ore',
+      code: 'iron_ore_cny',
       name: 'Iron Ore CNY',
       unit: 'CNY/T',
       category: 'metals',
