@@ -1,9 +1,9 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
-const scrapeEURGHS = async () => {
+const scrapeEurUsd = async () => {
   try {
-    const url = 'https://tradingeconomics.com/eurghs:cur';
+    const url = 'https://tradingeconomics.com/euro-area/currency';
     const headers = {
       'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
@@ -16,7 +16,7 @@ const scrapeEURGHS = async () => {
     const currentPrice = parseFloat($('#market_last').text().trim());
 
     const dailyPctChangeElement = $(
-      '.te-market-changes-spacing #market_daily_Pchg'
+      '.te-market-changes-spacing #market_daily_Pchg',
     );
     const dailyPercentageChangeText = dailyPctChangeElement
       .text()
@@ -34,12 +34,12 @@ const scrapeEURGHS = async () => {
       .replace('%', '');
 
     return {
-      code: 'eurghs',
-      name: 'EUR/GHS',
+      code: 'eurusd',
+      name: 'EUR/USD',
       from_currency: 'Euro',
       from_code: 'EUR',
-      to_currency: 'Ghanaian Cedi',
-      to_code: 'GHS',
+      to_currency: 'US Dollar',
+      to_code: 'USD',
       currentPrice: currentPrice,
       percentage_change: dailyPercentageChange,
       monthly_change: parseFloat(monthlyChangeText),
@@ -54,17 +54,17 @@ const scrapeEURGHS = async () => {
       last_updated: new Date(),
     };
   } catch (error) {
-    console.error('Error scraping EUR/GHS data:', error);
+    console.error('Error scraping EUR/USD data:', error);
     throw error;
   }
 };
 
 module.exports = {
-  scrapeEURGHS,
+  scrapeEurUsd,
 };
 
 if (require.main === module) {
-  scrapeEURGHS()
+  scrapeEurUsd()
     .then((data) => console.log('Scraped data:', data))
     .catch((err) => console.error('Error:', err));
 }
