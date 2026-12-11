@@ -17,18 +17,28 @@ const scrapeMarketDominance = async () => {
 
     const dominance = data.market_cap_percentage;
 
+    const btc = dominance.btc ?? null;
+    const eth = dominance.eth ?? null;
+    const usdt = dominance.usdt ?? null;
+    const usdc = dominance.usdc ?? null;
+    const bnb = dominance.bnb ?? null;
+
+    const namedSum = [btc, eth, usdt, usdc, bnb]
+      .filter((v) => v !== null)
+      .reduce((sum, v) => sum + v, 0);
+
+    const others = namedSum > 0 ? Math.max(0, 100 - namedSum) : null;
+
     return {
       code: 'market-dominance',
       name: 'Market Dominance',
       category: 'Cryptocurrency',
-      btc_dominance: dominance.btc ?? null,
-      eth_dominance: dominance.eth ?? null,
-      usdt_dominance: dominance.usdt ?? null,
-      usdc_dominance: dominance.usdc ?? null,
-      bnb_dominance: dominance.bnb ?? null,
-      xrp_dominance: dominance.xrp ?? null,
-      sol_dominance: dominance.sol ?? null,
-      doge_dominance: dominance.doge ?? null,
+      btc_dominance: btc,
+      eth_dominance: eth,
+      usdt_dominance: usdt,
+      usdc_dominance: usdc,
+      bnb_dominance: bnb,
+      others_dominance: others,
       total_market_cap_usd: data.total_market_cap?.usd ?? null,
       total_volume_usd: data.total_volume?.usd ?? null,
       market_cap_change_percentage_24h_usd:
