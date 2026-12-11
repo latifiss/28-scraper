@@ -14,7 +14,7 @@ const scrapeBitcoin = async () => {
         headers,
         params: {
           ids: 'bitcoin',
-          vs_currencies: 'usd,ngn,ghs',
+          vs_currencies: 'usd,ngn,ghs,kes,ugx,xof,xaf,zar',
         },
       }),
     ]);
@@ -36,6 +36,11 @@ const scrapeBitcoin = async () => {
       price: md.current_price.usd,
       price_ngn: prices.ngn ?? null,
       price_ghs: prices.ghs ?? null,
+      price_kes: prices.kes ?? null,
+      price_ugx: prices.ugx ?? null,
+      price_xof: prices.xof ?? null,
+      price_xaf: prices.xaf ?? null,
+      price_zar: prices.zar ?? null,
       market_cap: md.market_cap.usd,
       market_cap_rank: md.market_cap_rank,
       fully_diluted_valuation: md.fully_diluted_valuation.usd,
