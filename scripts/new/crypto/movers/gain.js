@@ -55,6 +55,7 @@ const scrapeGainers = async () => {
         code: c.id,
         name: c.name,
         symbol: c.symbol.toUpperCase(),
+        image: c.image ?? null,
         category: 'Cryptocurrency',
         price: c.current_price,
         price_ngn: prices.ngn ?? null,
