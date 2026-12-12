@@ -1,274 +1,102 @@
-#
+# 28 Scraper
 
-<p align="center">28 Scraper</p>
+<p align="center">A production-ready market intelligence scraper service built with Node.js.</p>
 
-<p align="center">
-  <img src="./public/android-chrome-192x192.png" alt="28-logo Logo" width="150" height="100" />
-</p>
+The service collects, normalizes, and synchronizes financial market data from multiple sources, including forex, interbank rates, cryptocurrency, commodities, indices, and GSE stocks.
 
-A production-ready market intelligence scraper service built with Node.js. This project collects, normalizes, and syncs financial market data from multiple sources into a central API/database system.
+## Features
 
-It is designed to run continuously as a background service, using scheduled jobs to fetch and update live market information including:
-
-- **Forex exchange rates**
-- **Interbank rates**
-- **Cryptocurrency prices**
-- **Commodities data**
-- **Market indices**
-- **GSE stocks (live + fundamentals)**
-- **Market status updates**
-
----
-
-## Overview
-
-`28-scraper` acts as an automated data ingestion layer for a broader financial platform.
-
-Instead of exposing public endpoints directly, this service focuses on:
-
-- Scraping data from multiple external sources
-- Cleaning and validating records
-- Synchronizing updates with a target API
-- Maintaining historical entries for trend tracking
-- Running scheduled background jobs at defined intervals
-
-This makes it ideal for dashboards, finance apps, market trackers, and analytics systems.
-
----
-
-## Key Features
-
-### Automated Scheduling
-
-Uses **node-cron** to run scraping jobs at fixed intervals.
-
-Examples:
-
-- Forex updates every **5 minutes**
-- Crypto updates every **10 minutes**
-
----
-
-### Historical Data Tracking
-
-Before updating current values, the system stores historical entries for:
-
-- Forex pairs
-- Cryptocurrencies
-- Other supported market instruments
-
-This enables charting, performance analysis, and long-term insights.
-
----
-
-### API Synchronization
-
-Scraped records are pushed to a connected backend API for storage and management.
-
-Supports:
-
-- Create if record does not exist
-- Update if record exists
-- Append historical entries
-
----
-
-### Modular Scraper Architecture
-
-Each market type is separated into dedicated jobs and scripts for maintainability.
-
-This makes it easy to:
-
-- Add new scrapers
-- Replace data providers
-- Scale individual modules independently
-
----
-
-## Project Structure
-
-```bash
-28-scraper/
-│
-├── app.js                  # Application entry point
-├── jobs/                   # Scheduled scraper jobs
-│   ├── forex.job.js
-│   ├── interbank.job.js
-│   ├── commodities.job.js
-│   ├── crypto.job.js
-│   ├── indice.job.js
-│   ├── marketStatus.job.js
-│   └── stocks/
-│       ├── base.js
-│       └── caps.js
-│
-├── scripts/                # Individual scraping logic / providers
-├── seed/                   # Seed data / bootstrap helpers
-├── public/                 # Static assets (favicon, images)
-└── package.json
-```
-
----
-
-## Tech Stack
-
-- **Node.js**
-- **Express.js**
-- **Axios**
-- **Cheerio**
-- **Puppeteer**
-- **Puppeteer Extra + Stealth Plugin**
-- **Node-Cron**
-- **MongoDB / Mongoose**
-
----
+- Scheduled market-data collection
+- Data normalization and API synchronization
+- Historical price tracking
+- Authenticated crypto market-data endpoint
+- Scraper health monitoring and run history
+- Request IDs, structured errors, CORS allowlisting, and graceful shutdown
 
 ## Installation
-
-### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/latifiss/28-scraper.git
 cd 28-scraper
-```
-
----
-
-### 2. Install Dependencies
-
-```bash
 npm install
 ```
 
----
-
-### 3. Configure Environment Variables
-
-Create a `.env` file in the project root:
+Create a `.env` file and configure the required values:
 
 ```env
+NODE_ENV=production
 PORT=9000
+FRONTEND_ORIGINS=https://28-markets.com,https://www.28-markets.com
 API_BASE_URL=https://api.28-markets.com/api
+COINGECKO_KEY=your-coingecko-demo-api-key
+SCRAPER_API_KEY=replace-with-a-long-random-secret
+SCRAPER_MONITORING_API_KEY=replace-with-another-long-random-secret
+RUN_SCRAPER_JOBS=true
 ```
 
-Add any additional credentials required by your scraper providers.
+Run locally with `npm run dev`, or use `npm start` in production.
 
----
+## Crypto market dominance API
 
-## Running the Project
+### `GET /api/crypto/market-dominance`
 
-### Development
+Returns the latest global cryptocurrency market overview and market-cap dominance. The payload preserves the scraper structure:
+
+- `code`, `name`, and `category`
+- `overview`: total market cap and volume in USD, NGN, GHS, KES, UGX, XOF, XAF, and ZAR; 24-hour changes; active cryptocurrencies; markets
+- `dominance`: BTC, ETH, USDT, USDC, BNB, and other-asset dominance percentages
+- `last_updated`: ISO timestamp
+
+Authentication is required. Send either an `x-api-key` header or a Bearer token:
 
 ```bash
-npm run dev
+curl https://YOUR_HOST/api/crypto/market-dominance \
+  -H "x-api-key: YOUR_SCRAPER_API_KEY"
 ```
 
-### Production
+A successful response has the following envelope:
 
-```bash
-npm start
+```json
+{
+  "success": true,
+  "data": {
+    "code": "market-dominance",
+    "name": "Market Dominance",
+    "category": "Cryptocurrency",
+    "overview": {},
+    "dominance": {},
+    "last_updated": "2026-12-12T10:25:23.000Z"
+  }
+}
 ```
 
----
+The endpoint caches successful responses in process memory for 60 seconds, returns `X-Cache: HIT` or `MISS`, and is rate limited to 30 requests per minute per client. A cache miss fetches fresh data from CoinGecko and records the run in scraper monitoring.
 
-## How It Works
+The route returns `401` for a missing/invalid key, `503` when API authentication is not configured, `429` when rate limited, and a request-ID-bearing error response if the upstream request fails.
 
-When the server starts:
+## Health and monitoring
 
-1. Express initializes middleware and logging
-2. All scraper jobs are loaded automatically
-3. Cron schedules begin execution
-4. Data is fetched from configured providers
-5. Records are validated and normalized
-6. Data is pushed to the connected API
-7. Historical snapshots are saved
+- `GET /healthz` - process liveness
+- `GET /readyz` - readiness
+- `/api/monitoring/*` - protected scraper health, run history, and metrics; requires `SCRAPER_MONITORING_API_KEY`
 
----
+See [monitoring/README.md](./monitoring/README.md) for monitoring details.
 
-## Example Workflow
+## Project layout
 
-### Crypto Job
-
-- Fetches data from configured crypto providers
-- Checks if asset exists in target API
-- Creates asset if missing
-- Updates pricing if found
-- Saves historical price entry
-
----
-
-### Forex Job
-
-- Runs every 5 minutes (weekdays only)
-- Skips weekends automatically
-- Syncs exchange pair data
-- Stores pricing history before updates
-
----
-
-## Scalability Notes
-
-This project is structured for long-term expansion.
-
-Recommended improvements for production:
-
-- Docker containerization
-- CI/CD deployment pipeline
-- Centralized logging
-- Retry queues for failed jobs
-- Monitoring dashboards
-- Proxy rotation for scraping resilience
-
----
-
-## Use Cases
-
-- Financial dashboards
-- Currency converters
-- Crypto trackers
-- Market analytics platforms
-- Stock monitoring tools
-- Investment research systems
-
----
-
-## Security & Reliability
-
-Built with:
-
-- Request timeouts
-- Error handling middleware
-- Validation checks
-- Graceful shutdown support
-- Rate limiting dependencies available
-- Stealth scraping support for anti-bot environments
-
----
-
-## Future Enhancements
-
-- WebSocket live feeds
-- Alerting engine
-- Multi-region scraping nodes
-- AI-powered anomaly detection
-- Public API gateway
-
----
+```
+28-scraper/
+├── app.js
+├── crypto/
+│   └── routes.js
+├── jobs/
+├── monitoring/
+├── scripts/
+│   └── new/
+│       └── crypto/
+└── tests/
+```
 
 ## License
 
-ISC License
-
----
-
-## Author
-
-Developed by **Latif Issaka**
-
-If you found this project useful, consider starring the repository.
-
-
-## Scraper health monitoring
-
-The service exposes a read-only monitoring API for individually instrumented forex, commodity, cryptocurrency, market-index, GSE fundamentals, GSE live-stock, and GoldBod scrapers. It records execution outcomes, durations, result counts, failures, consecutive failures, health scores, and recent run history. See [the monitoring guide](./monitoring/README.md) for endpoints, authentication, persistence, and health scoring.
-
+ISC
