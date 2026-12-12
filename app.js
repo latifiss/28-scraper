@@ -39,15 +39,14 @@ app.use((req, res, next) => {
 
 app.use(cors({
   origin(origin, callback) {
-    // Non-browser clients and same-origin requests do not send an Origin header.
     if (!origin) return callback(null, true);
     if (!IS_PRODUCTION && FRONTEND_ORIGINS.length === 0) return callback(null, true);
     if (FRONTEND_ORIGINS.includes(origin.replace(/\/$/, ''))) return callback(null, true);
     return callback(new Error('Origin is not allowed by CORS'));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-monitoring-key', 'x-request-id'],
-  exposedHeaders: ['X-Request-Id', 'RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-api-key', 'x-monitoring-key', 'x-request-id'],
+  exposedHeaders: ['X-Request-Id', 'RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset', 'X-Cache'],
   credentials: false,
   maxAge: 600,
 }));
@@ -82,6 +81,9 @@ app.get('/readyz', (req, res) => {
     status: isReady ? 'ready' : 'shutting_down',
   });
 });
+
+// Public market-data routes are protected with SCRAPER_API_KEY.
+app.use('/api/crypto', require('./crypto/routes'));
 
 // Monitoring endpoints expose operational details and are protected separately.
 app.use('/api/monitoring', require('./monitoring/routes'));
